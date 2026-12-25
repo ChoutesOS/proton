@@ -13,7 +13,7 @@ pkgdesc='Steam compatibility tool for Windows games, built by ChoutesOS from GE-
 arch=('x86_64')
 url='https://choutes.com'
 license=('GPL-3.0-or-later' 'BSD-3-Clause' 'LGPL-2.1-or-later' 'Zlib' 'MIT')
-depends=('steam')
+depends=('steam' 'diffutils')
 optdepends=('flatpak: copy for the Steam Flatpak')
 checkdepends=('python' 'python-pytest')
 # The tool is shipped as it was built: no stripping, no rewriting.

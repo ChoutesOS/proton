@@ -11,7 +11,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Tools
-        run: pacman -Syu --noconfirm --needed python python-pytest git
+        run: pacman -Syu --noconfirm --needed python python-pytest git diffutils
       - uses: actions/checkout@v4
       - name: Tests
         run: python -m pytest -q -p no:cacheprovider tests
