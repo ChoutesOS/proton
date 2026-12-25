@@ -1,0 +1,12 @@
+[Unit]
+Description=Make Choutes Proton Steam's default once Steam has set itself up
+
+[Path]
+# Steam from the package lives in ~/.local/share/Steam, the Store's in its
+# Flatpak folder
+PathChanged=%h/.local/share/Steam/config/config.vdf
+PathChanged=%h/.var/app/com.valvesoftware.Steam/data/Steam/config/config.vdf
+Unit=choutes-proton-default.service
+
+[Install]
+WantedBy=default.target

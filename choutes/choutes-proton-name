@@ -1,0 +1,12 @@
+#!/bin/sh
+# Gives the GE-Proton build the name Steam shows: "Choutes Proton". The
+# build already calls itself choutes-proton inside (configure.sh
+# --build-name=choutes-proton), the name Steam keeps in its settings, the
+# same as the first Choutes Proton's: games set to it stay set to it.
+# Only the display_name line changes.
+set -eu
+vdf=$1/compatibilitytool.vdf
+grep -q '^ *"choutes-proton" ' "$vdf" || { echo "choutes-proton-name: $vdf is not choutes-proton's" >&2; exit 1; }
+sed -i 's|^\( *"display_name" *\)"choutes-proton"$|\1"Choutes Proton"|' "$vdf"
+[ "$(grep -c '"display_name" "Choutes Proton"$' "$vdf")" -eq 1 ] || {
+    echo "choutes-proton-name: display_name not set in $vdf" >&2; exit 1; }

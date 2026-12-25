@@ -1,0 +1,53 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+#
+# Choutes Proton is GE-Proton built by build-ge.sh (hours, in the Proton SDK
+# container): the two archives it makes are not kept in git. Put them in
+# upstream/ at the top of this repository (or point CHOUTES_PROTON_UPSTREAM at
+# their folder), then: cd packaging && makepkg
+# The build checks them against upstream.sha512 before unpacking, and ships
+# the tool byte for byte, only its display name set.
+pkgname=choutes-proton
+pkgver=11.14
+pkgrel=1
+pkgdesc='Steam compatibility tool for Windows games, built by ChoutesOS from GE-Proton'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later' 'BSD-3-Clause' 'LGPL-2.1-or-later' 'Zlib' 'MIT')
+depends=('steam')
+optdepends=('flatpak: copy for the Steam Flatpak')
+checkdepends=('python' 'python-pytest')
+# The tool is shipped as it was built: no stripping, no rewriting.
+options=('!strip' '!debug')
+source=()
+sha256sums=()
+
+_tree() { realpath "${startdir}/.."; }
+_up() { echo "${CHOUTES_PROTON_UPSTREAM:-$(_tree)/upstream}"; }
+
+prepare() {
+  cd "$(_tree)"
+  sh build-ge.sh check "$(_up)"
+}
+
+check() {
+  cd "$(_tree)"
+  PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider tests
+}
+
+package() {
+  local tools="${pkgdir}/usr/share/steam/compatibilitytools.d"
+  local lic="${pkgdir}/usr/share/licenses/choutes-proton"
+  cd "$(_tree)"
+  install -d "${tools}" "${lic}" "${pkgdir}/usr/libexec" "${pkgdir}/usr/lib/systemd/user"
+  tar -C "${tools}" --no-same-owner -xzf "$(_up)/choutes-proton.tar.gz"
+  test -x "${tools}/choutes-proton/proton"
+  sh choutes/choutes-proton-name "${tools}/choutes-proton"
+  # Direct3D on OpenGL on GPUs DXVK cannot use (Proton reads it before each game)
+  install -m644 "choutes/user_settings.py" "${tools}/choutes-proton/user_settings.py"
+  tar -C "${lic}" --no-same-owner -xzf "$(_up)/choutes-proton-licenses.tar.gz"
+  mv "${lic}/choutes-proton-licenses" "${lic}/components"
+  install -m644 LICENSE COPYRIGHT CREDITS.md "${lic}/"
+  install -m755 choutes/choutes-proton-setup choutes/choutes-proton-default "${pkgdir}/usr/libexec/"
+  install -m644 choutes/choutes-proton-setup.service choutes/choutes-proton-default.service \
+    choutes/choutes-proton-default.path "${pkgdir}/usr/lib/systemd/user/"
+}
