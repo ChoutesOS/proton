@@ -12,6 +12,10 @@ the answer choutes-wine-gpu kept in ~/.cache/choutes/winlayer-gpu (the home is
 shared with the runtime; choutes-proton-setup asks it at every sign-in) and
 asks choutes-wine-gpu itself when it can be reached. direct3d=vulkan or
 opengl in ~/.config/choutes/windows.conf, or CHOUTES_WINDOWS_DIRECT3D, wins.
+
+Choutes Wine runs Direct3D 8 to 11 on DXVK-Sarek where only it can start
+(choutes-wine-gpu says PROTON_DXVK_SAREK=1, or direct3d=sarek). Choutes Proton
+does not carry DXVK-Sarek yet, so those GPUs draw with OpenGL here.
 """
 import os
 import subprocess
@@ -28,14 +32,14 @@ def _home(var, default):
 def _choice():
     """vulkan, opengl or "" from the environment or windows.conf."""
     word = os.environ.get("CHOUTES_WINDOWS_DIRECT3D", "")
-    if word in ("vulkan", "opengl"):
+    if word in ("vulkan", "sarek", "opengl"):
         return word
     word = ""
     try:
         with open(os.path.join(_home("XDG_CONFIG_HOME", ".config"), "choutes", "windows.conf")) as f:
             for line in f:
                 key, eq, value = line.strip().partition("=")
-                if eq and key.strip() == "direct3d" and value.strip() in ("vulkan", "opengl", "auto"):
+                if eq and key.strip() == "direct3d" and value.strip() in ("vulkan", "sarek", "opengl", "auto"):
                     word = value.strip()
     except OSError:
         pass
@@ -52,7 +56,8 @@ def _asked():
         except (OSError, subprocess.SubprocessError):
             continue
         if done.returncode in (0, 1):
-            return "PROTON_USE_WINED3D=1" in done.stdout.split()
+            words = done.stdout.split()
+            return "PROTON_USE_WINED3D=1" in words or "PROTON_DXVK_SAREK=1" in words
     return None
 
 
@@ -69,7 +74,7 @@ def _kept():
 def opengl():
     choice = _choice()
     if choice:
-        return choice == "opengl"
+        return choice != "vulkan"
     asked = _asked()
     return _kept() if asked is None else asked
 

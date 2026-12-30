@@ -359,6 +359,13 @@ def test_the_probe_wins_over_the_kept_answer_when_it_can_be_reached(tmp_path, mo
     assert load_settings(monkeypatch, tmp_path, [probe]) == {"PROTON_USE_WINED3D": "1"}
 
 
+def test_a_gpu_only_dxvk_sarek_runs_on_draws_with_opengl(tmp_path, monkeypatch):
+    probe = tmp_path / "choutes-wine-gpu"
+    probe.write_text("#!/bin/sh\n[ \"$1\" = --proton ] && echo PROTON_DXVK_SAREK=1\nexit 1\n")
+    probe.chmod(0o755)
+    assert load_settings(monkeypatch, tmp_path, [probe]) == {"PROTON_USE_WINED3D": "1"}
+
+
 def test_the_person_s_choice_wins(tmp_path, monkeypatch):
     kept(tmp_path, dxvk=0)
     conf = tmp_path / ".config" / "choutes"
@@ -366,6 +373,9 @@ def test_the_person_s_choice_wins(tmp_path, monkeypatch):
     (conf / "windows.conf").write_text("debug=off\ndirect3d=vulkan\n")
     assert load_settings(monkeypatch, tmp_path) == {}
     (conf / "windows.conf").write_text("direct3d=auto\n")
+    assert load_settings(monkeypatch, tmp_path) == {"PROTON_USE_WINED3D": "1"}
+    kept(tmp_path, dxvk=1)
+    (conf / "windows.conf").write_text("direct3d=sarek\n")
     assert load_settings(monkeypatch, tmp_path) == {"PROTON_USE_WINED3D": "1"}
 
 

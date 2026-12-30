@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 2026.12.30
+
+- Graphics cards that only DXVK-Sarek can drive in Choutes Wine draw Direct3D with OpenGL in Choutes Proton, as before, instead of trying DXVK and failing to start. direct3d=sarek counts the same here.
+
 ## 2026.12.25
 
 - First ChoutesOS release of Choutes Proton.
